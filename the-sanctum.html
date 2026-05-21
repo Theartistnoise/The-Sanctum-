@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sanctum">
+<meta name="theme-color" content="#0b0a0f">
+<title>The Sanctum</title>
+<style>
+  :root {
+    --void: #0b0a0f;
+    --ink: #131119;
+    --deep: #1a1824;
+    --raised: #221f2e;
+    --border: #2c2838;
+    --borderHi: #3d3850;
+    --muted: #6a6478;
+    --text: #b0aac0;
+    --textHi: #d8d3e6;
+    --white: #f2f0f8;
+    --gold: #c9a84c;
+    --goldHi: #e3c976;
+    --violet: #8b6dc4;
+    --violetHi: #a98ce0;
+    --rose: #b5708a;
+    --teal: #5a9b9b;
+    --ember: #c87a4a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .serif { font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; }
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  .mono { font-family: 'SF Mono', 'Menlo', monospace; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* HEADER */
+  .header {
+    padding: 28px 20px 18px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse at top, var(--ink) 0%, var(--void) 80%);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--violet), var(--gold), transparent);
+  }
+  .header .glyph-bg {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 180px; color: var(--raised); opacity: 0.3;
+    pointer-events: none; user-select: none; z-index: 0;
+  }
+  .header h1 {
+    font-size: 38px; font-weight: 400; letter-spacing: 2px;
+    color: var(--white); position: relative; z-index: 1;
+    line-height: 1;
+  }
+  .header h1 .em { font-style: italic; color: var(--gold); }
+  .header .sub {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--muted); margin-top: 8px; position: relative; z-index: 1;
+    font-family: 'SF Mono', monospace;
+  }
+  .header .date {
+    font-size: 12px; color: var(--violet); margin-top: 6px;
+    font-style: italic; position: relative; z-index: 1;
+  }
+
+  /* NAV */
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; overflow-x: auto; scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav button {
+    flex: 0 0 auto; background: none; border: none;
+    padding: 14px 16px; color: var(--muted);
+    font-family: -apple-system, sans-serif; font-size: 11px;
+    font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: color 0.2s; white-space: nowrap;
+  }
+  .nav button .icon { font-size: 16px; }
+  .nav button.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* MAIN */
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 100px; }
+
+  .panel { animation: fade 0.4s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARD */
+  .card {
+    background: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .card-accent { position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; }
+
+  .section-title {
+    font-size: 24px; color: var(--white); font-weight: 400;
+    margin-bottom: 4px; letter-spacing: 0.5px;
+  }
+  .section-sub {
+    font-size: 12px; color: var(--muted); font-family: 'SF Mono', monospace;
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px;
+  }
+  .lead {
+    font-size: 15px; color: var(--text); font-style: italic;
+    line-height: 1.7; margin-bottom: 18px;
+  }
+
+  /* TEXTAREA / INPUTS */
+  textarea, input[type=text] {
+    width: 100%; background: var(--void);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; color: var(--white); font-size: 16px;
+    font-family: 'Iowan Old Style', Palatino, Georgia, serif;
+    line-height: 1.7; outline: none; resize: vertical;
+    transition: border-color 0.2s;
+  }
+  textarea:focus, input[type=text]:focus { border-color: var(--violet); }
+  textarea::placeholder, input::placeholder { color: var(--muted); font-style: italic; }
+  .freewrite { min-height: 280px; font-size: 17px; line-height: 1.8; border: none; background: transparent; padding: 0; }
+  .freewrite:focus { border: none; }
+
+  label.field-label {
+    display: block; font-size: 11px; color: var(--gold);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 8px; font-family: 'SF Mono', monospace;
+  }
+
+  /* BUTTONS */
+  .btn {
+    padding: 11px 20px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--raised); color: var(--text);
+    font-family: -apple-system, sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.5px; cursor: pointer; transition: all 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.4); color: var(--gold); }
+  .btn-violet { background: rgba(139,109,196,0.14); border-color: rgba(139,109,196,0.4); color: var(--violetHi); }
+  .btn-full { width: 100%; }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* PROMPT CHIPS */
+  .prompt-chip {
+    display: inline-block; padding: 6px 12px; margin: 0 6px 6px 0;
+    background: var(--deep); border: 1px solid var(--border);
+    border-radius: 16px; font-size: 12px; color: var(--text);
+    cursor: pointer; transition: all 0.15s; font-family: -apple-system, sans-serif;
+  }
+  .prompt-chip:active { background: var(--raised); }
+
+  /* GRATITUDE LINES */
+  .grat-line { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .grat-num { font-family: 'SF Mono', monospace; font-size: 13px; color: var(--gold); width: 20px; flex-shrink: 0; }
+  .grat-input { flex: 1; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 8px 2px; color: var(--white); font-size: 16px; outline: none; }
+  .grat-input:focus { border-bottom-color: var(--gold); }
+
+  /* AFFIRMATIONS */
+  .affirm-display {
+    text-align: center; padding: 30px 20px;
+    font-size: 22px; font-style: italic; color: var(--goldHi);
+    line-height: 1.5; min-height: 100px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ENTRY LIST */
+  .entry {
+    background: var(--deep); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 10px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .entry:active { background: var(--raised); }
+  .entry-date { font-size: 11px; color: var(--violet); font-family: 'SF Mono', monospace; letter-spacing: 1px; margin-bottom: 6px; }
+  .entry-preview { font-size: 14px; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .entry-title { font-size: 16px; color: var(--white); margin-bottom: 4px; }
+
+  /* I CHING */
+  .hexagram-display { text-align: center; padding: 20px; }
+  .hex-lines { display: inline-flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .hex-line { display: flex; gap: 8px; justify-content: center; }
+  .hex-bar { width: 70px; height: 10px; background: var(--gold); border-radius: 2px; }
+  .hex-bar.broken { background: none; display: flex; justify-content: space-between; }
+  .hex-bar.broken::before, .hex-bar.broken::after { content: ''; width: 30px; height: 10px; background: var(--gold); border-radius: 2px; }
+  .hex-number { font-family: 'SF Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+  .hex-name { font-size: 28px; color: var(--white); margin: 8px 0 4px; }
+  .hex-chinese { font-size: 18px; color: var(--gold); margin-bottom: 4px; }
+  .hex-judgment { font-style: italic; color: var(--text); line-height: 1.7; margin: 14px 0; }
+
+  .hex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 8px; margin-top: 16px; }
+  .hex-cell {
+    aspect-ratio: 1; background: var(--deep); border: 1px solid var(--border);
+    border-radius: 6px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.15s; padding: 4px;
+  }
+  .hex-cell:active { background: var(--raised); border-color: var(--gold); }
+  .hex-cell .num { font-family: 'SF Mono', monospace; font-size: 10px; color: var(--muted); }
+  .hex-cell .mini-lines { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; }
+  .hex-cell .mini-bar { width: 22px; height: 3px; background: var(--gold); border-radius: 1px; }
+  .hex-cell .mini-bar.broken { background: none; display: flex; justify-content: space-between; }
+  .hex-cell .mini-bar.broken::before, .hex-cell .mini-bar.broken::after { content: ''; width: 9px; height: 3px; background: var(--gold); }
+  .hex-cell .nm { font-size: 8px; color: var(--text); text-align: center; line-height: 1.1; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(6px); z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; animation: fade 0.2s;
+  }
+  .modal {
+    background: var(--ink); border: 1px solid var(--borderHi);
+    border-radius: 12px; max-width: 540px; width: 100%;
+    max-height: 88vh; overflow-y: auto; position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: none; border: none; color: var(--muted);
+    font-size: 24px; cursor: pointer; width: 32px; height: 32px;
+  }
+
+  /* WISDOM CARDS */
+  .wisdom-card {
+    background: linear-gradient(135deg, var(--ink), var(--deep));
+    border: 1px solid var(--border); border-left: 3px solid var(--violet);
+    border-radius: 8px; padding: 18px; margin-bottom: 14px;
+  }
+  .wisdom-card h4 { color: var(--violetHi); font-size: 17px; margin-bottom: 8px; font-weight: 400; }
+  .wisdom-card p { font-size: 14px; color: var(--text); line-height: 1.7; }
+  .wisdom-card .practice { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+  .wisdom-card .practice strong { color: var(--gold); }
+
+  .saved-flash {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--gold); color: var(--void); padding: 10px 24px;
+    border-radius: 24px; font-family: -apple-system, sans-serif; font-size: 13px;
+    font-weight: 700; letter-spacing: 0.5px; z-index: 200;
+    animation: flashUp 2s ease forwards; pointer-events: none;
+  }
+  @keyframes flashUp {
+    0% { opacity: 0; transform: translate(-50%, 10px); }
+    15% { opacity: 1; transform: translate(-50%, 0); }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -10px); }
+  }
+
+  .word-count { font-size: 11px; color: var(--muted); font-family: 'SF Mono', monospace; text-align: right; margin-top: 8px; }
+  .empty-note { text-align: center; padding: 30px; color: var(--muted); font-style: italic; }
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+  .footer-mantra { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-family: 'SF Mono', monospace; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ============================================================
+// I CHING — All 64 hexagrams (number, name, chinese, lines bottom→top, judgment, lesson)
+// lines: array of 6, bottom-to-top. true = solid (yang), false = broken (yin)
+// ============================================================
+const ICHING = [
+  {n:1,name:"The Creative",cn:"乾 Qián",lines:[1,1,1,1,1,1],judgment:"The Creative works sublime success, furthering through perseverance.",lesson:"Pure yang energy. A time for initiative and leadership. Strength is available — use it with integrity, like the dragon ascending in stages. Don't act before the timing is ripe."},
+  {n:2,name:"The Receptive",cn:"坤 Kūn",lines:[0,0,0,0,0,0],judgment:"The Receptive brings sublime success through the perseverance of a mare.",lesson:"Pure yin. Power through yielding, not forcing. Receptivity, devotion, and supporting rather than leading. Follow rather than initiate now — there is strength in this."},
+  {n:3,name:"Difficulty at the Beginning",cn:"屯 Zhūn",lines:[1,0,0,0,1,0],judgment:"Difficulty at the beginning works supreme success. Persevere. Don't act rashly.",lesson:"The struggle of new beginnings, like a sprout pushing through soil. Chaos before order. Don't quit — get help, stay organized, push through the early friction."},
+  {n:4,name:"Youthful Folly",cn:"蒙 Méng",lines:[0,1,0,0,0,1],judgment:"Youthful folly has success. The young fool seeks me.",lesson:"Inexperience meeting the unknown. Stay humble, ask questions, accept guidance. The student must come ready to learn — don't pester for answers you're not prepared to receive."},
+  {n:5,name:"Waiting",cn:"需 Xū",lines:[1,1,1,0,1,0],judgment:"Waiting. If you are sincere, you have light and success. Perseverance brings good fortune.",lesson:"Nourish strength while timing matures. Action without readiness is waste. Wait with confidence, not anxiety. The right moment will come — prepare for it."},
+  {n:6,name:"Conflict",cn:"訟 Sòng",lines:[0,1,0,1,1,1],judgment:"Conflict. You are sincere but obstructed. Caution brings good fortune; going through to the end brings misfortune.",lesson:"Tension and opposition. Avoid escalation. Compromise before things harden. Seek a fair mediator. Winning the fight may cost more than the prize."},
+  {n:7,name:"The Army",cn:"師 Shī",lines:[0,1,0,0,0,0],judgment:"The Army needs perseverance and a strong leader. Good fortune without blame.",lesson:"Discipline and organization toward a goal. Lead with authority earned through fairness. Mobilize your resources with order, not chaos."},
+  {n:8,name:"Holding Together",cn:"比 Bǐ",lines:[0,0,0,0,1,0],judgment:"Holding together brings good fortune. Inquire of the oracle whether you have the qualities to lead.",lesson:"Union and alliance. Bonds form around a center. Be the reliable center others gather to — or join the right group early. Loyalty and connection are the theme."},
+  {n:9,name:"Taming Power of the Small",cn:"小畜 Xiǎo Chù",lines:[1,1,1,0,1,1],judgment:"The taming power of the small has success. Dense clouds, no rain yet.",lesson:"Small restraints, gradual influence. You can't force the big breakthrough yet — work the small details, gentle persistence. The rain hasn't come; keep refining."},
+  {n:10,name:"Treading",cn:"履 Lǚ",lines:[1,1,0,1,1,1],judgment:"Treading on the tail of the tiger. It does not bite. Success.",lesson:"Conduct yourself with care in a dangerous situation. Proper behavior and courtesy let you pass safely through risk. Tact disarms the tiger."},
+  {n:11,name:"Peace",cn:"泰 Tài",lines:[1,1,1,0,0,0],judgment:"Peace. The small departs, the great approaches. Good fortune. Success.",lesson:"Heaven and earth in harmony. A flourishing time — conditions favor your work. Capitalize on it without arrogance, and prepare for the eventual turn of the cycle."},
+  {n:12,name:"Standstill",cn:"否 Pǐ",lines:[0,0,0,1,1,1],judgment:"Standstill. Evil people do not further the perseverance of the superior person.",lesson:"Stagnation, blocked communication. Heaven and earth pull apart. Withdraw, conserve, stay true to your principles. Don't waste energy fighting a closed door."},
+  {n:13,name:"Fellowship",cn:"同人 Tóng Rén",lines:[1,0,1,1,1,1],judgment:"Fellowship with others in the open. Success. Perseverance furthers.",lesson:"Community built on shared, open principles — not secret cliques. Cooperation across differences. Unite people around a clear, transparent purpose."},
+  {n:14,name:"Possession in Great Measure",cn:"大有 Dà Yǒu",lines:[1,1,1,1,0,1],judgment:"Possession in great measure. Supreme success.",lesson:"Abundance arrives. The question is stewardship, not acquisition. Stay modest and generous with your wealth and influence — that's what sustains it."},
+  {n:15,name:"Modesty",cn:"謙 Qiān",lines:[0,0,1,0,0,0],judgment:"Modesty creates success. The superior person carries things through.",lesson:"True modesty — power held without display. It brings lasting respect and smooths the path. Stay grounded especially as you rise."},
+  {n:16,name:"Enthusiasm",cn:"豫 Yù",lines:[0,0,0,1,0,0],judgment:"Enthusiasm. It furthers to install helpers and to set armies marching.",lesson:"Inspired energy that moves others. Align with the natural momentum. Rally people through genuine enthusiasm — but don't get carried away by it."},
+  {n:17,name:"Following",cn:"隨 Suí",lines:[1,0,0,1,1,0],judgment:"Following has supreme success. Perseverance furthers. No blame.",lesson:"Adapt and follow what is right. To lead, first learn to serve and respond. Flexibility now — follow the worthy, and others will follow you."},
+  {n:18,name:"Work on the Decayed",cn:"蠱 Gǔ",lines:[0,1,1,0,0,1],judgment:"Work on what has been spoiled has supreme success.",lesson:"Repair what has decayed through neglect. Address the root, not the symptom. Difficult corrective work now prevents collapse later. Fix the foundation."},
+  {n:19,name:"Approach",cn:"臨 Lín",lines:[1,1,0,0,0,0],judgment:"Approach has supreme success. Perseverance furthers. When the eighth month comes, misfortune.",lesson:"Growing influence, things approaching ripeness. A window of opportunity — but it won't stay open forever. Act while the season favors you."},
+  {n:20,name:"Contemplation",cn:"觀 Guān",lines:[0,0,0,0,1,1],judgment:"Contemplation. The ablution has been made, but not yet the offering.",lesson:"Step back and observe. Gain perspective before acting. Study the patterns from above. Self-examination and clear seeing precede right action."},
+  {n:21,name:"Biting Through",cn:"噬嗑 Shì Kè",lines:[1,0,0,1,0,1],judgment:"Biting through has success. It furthers to let justice be administered.",lesson:"Decisive action to remove an obstacle. Sometimes you must bite through what blocks you. Address problems firmly and directly — half-measures fail here."},
+  {n:22,name:"Grace",cn:"賁 Bì",lines:[1,0,1,0,0,1],judgment:"Grace has success. In small matters it is favorable to undertake something.",lesson:"Beauty, form, presentation. Attend to how things appear — but never let form outweigh substance. Grace serves; it doesn't replace the real work."},
+  {n:23,name:"Splitting Apart",cn:"剝 Bō",lines:[0,0,0,0,0,1],judgment:"Splitting apart. It does not further one to go anywhere.",lesson:"Deterioration, things falling away. Don't fight the decline directly — wait it out, conserve, stay still. The cycle will turn. Protect your base."},
+  {n:24,name:"Return",cn:"復 Fù",lines:[1,0,0,0,0,0],judgment:"Return. Success. Going out and coming in without error. The turning point.",lesson:"The turning point — light returns after darkness. A fresh cycle begins. Small beginnings of renewal. Don't rush it; let the new energy build naturally."},
+  {n:25,name:"Innocence",cn:"無妄 Wú Wàng",lines:[1,0,0,1,1,1],judgment:"Innocence. Supreme success. Perseverance furthers.",lesson:"Act from instinct and integrity, not calculation. Overthinking corrupts the signal. Do the right thing naturally, without ulterior motive, and trust the outcome."},
+  {n:26,name:"Taming Power of the Great",cn:"大畜 Dà Chù",lines:[1,1,1,0,0,1],judgment:"The taming power of the great. Perseverance furthers. Not eating at home brings good fortune.",lesson:"Great energy held and stored, building potential. Discipline restrains power until the right moment. Accumulate strength and knowledge now for a big move later."},
+  {n:27,name:"Nourishment",cn:"頤 Yí",lines:[1,0,0,0,0,1],judgment:"Nourishment. Perseverance brings good fortune. Pay heed to what you take in.",lesson:"Watch what you nourish yourself with — food, information, company. And watch what you give. You become what you consume. Be deliberate about your inputs."},
+  {n:28,name:"Preponderance of the Great",cn:"大過 Dà Guò",lines:[0,1,1,1,1,0],judgment:"Preponderance of the great. The ridgepole sags. It furthers to have somewhere to go.",lesson:"Too much weight, a critical load. Something is overstrained and near breaking. Extraordinary times — act decisively but don't ignore the imbalance."},
+  {n:29,name:"The Abysmal Water",cn:"坎 Kǎn",lines:[0,1,0,0,1,0],judgment:"The Abysmal repeated. If you are sincere, you have success in your heart.",lesson:"Danger, repeated. Like water, keep flowing and stay true to your nature through the depths. Consistency and sincerity carry you through the abyss. Don't freeze."},
+  {n:30,name:"The Clinging Fire",cn:"離 Lí",lines:[1,0,1,1,0,1],judgment:"The Clinging. Perseverance furthers. Care of the cow brings good fortune.",lesson:"Clarity, illumination, dependence on what sustains the light. Like fire, you need fuel — depend on what's right. Brightness and awareness are the theme."},
+  {n:31,name:"Influence",cn:"咸 Xián",lines:[0,0,1,1,1,0],judgment:"Influence. Success. Perseverance furthers. Taking a maiden brings good fortune.",lesson:"Mutual attraction and influence. Stay open and receptive to connection. Genuine response moves others. The beginning of a courtship — of people or of ideas."},
+  {n:32,name:"Duration",cn:"恆 Héng",lines:[0,1,1,1,0,0],judgment:"Duration. Success. No blame. Perseverance furthers. It furthers one to have somewhere to go.",lesson:"Endurance and consistency. What lasts is built through steady continuation, not bursts. Show up daily. The path is long — consistency beats intensity."},
+  {n:33,name:"Retreat",cn:"遯 Dùn",lines:[0,0,1,1,1,1],judgment:"Retreat. Success. In what is small, perseverance furthers.",lesson:"Strategic withdrawal, not defeat. Knowing when to step back preserves strength. Retreat in good order while you still can, and live to advance another day."},
+  {n:34,name:"Power of the Great",cn:"大壯 Dà Zhuàng",lines:[1,1,1,1,0,0],judgment:"The power of the great. Perseverance furthers.",lesson:"Great strength is present. But power without justice is dangerous. Use force only in alignment with what's right. Don't ram through walls like a goat caught in a fence."},
+  {n:35,name:"Progress",cn:"晉 Jìn",lines:[0,0,0,1,0,1],judgment:"Progress. The powerful prince is honored with horses in large numbers.",lesson:"Rapid, easy advancement — like the sun rising. Recognition comes. Stay generous and clear as you rise. Progress is favored; move forward confidently."},
+  {n:36,name:"Darkening of the Light",cn:"明夷 Míng Yí",lines:[1,0,1,0,0,0],judgment:"Darkening of the light. In adversity it furthers to be persevering.",lesson:"A time when the light is hidden, when capability must be concealed. Protect your inner light through a dark period. Keep your true intentions private; endure."},
+  {n:37,name:"The Family",cn:"家人 Jiā Rén",lines:[1,0,1,0,1,1],judgment:"The family. The perseverance of the woman furthers.",lesson:"Order within the home and the close circle. Roles and responsibilities clearly held create harmony. Tend your inner circle — family, team — with care and structure."},
+  {n:38,name:"Opposition",cn:"睽 Kuí",lines:[1,1,0,1,0,1],judgment:"Opposition. In small matters, good fortune.",lesson:"Estrangement, polarity, misunderstanding. Differences create tension — but opposites can also complement. In small things, find common ground. Don't force unity now."},
+  {n:39,name:"Obstruction",cn:"蹇 Jiǎn",lines:[0,0,1,0,1,0],judgment:"Obstruction. The southwest furthers. Going leads to obstacles; coming back brings good fortune.",lesson:"You hit a wall. Don't push harder against it — turn inward, reassess, seek allies. Obstacles are a signal to change approach, not to bulldoze through."},
+  {n:40,name:"Deliverance",cn:"解 Xiè",lines:[0,1,0,0,1,0],judgment:"Deliverance. The southwest furthers. If there is nowhere to go, return brings good fortune.",lesson:"Release after tension, the storm breaking. Resolve the problem and move on quickly — don't dwell. Forgive, clear the air, and return to normal life."},
+  {n:41,name:"Decrease",cn:"損 Sǔn",lines:[1,1,0,0,0,1],judgment:"Decrease combined with sincerity brings about supreme good fortune.",lesson:"Deliberate reduction — trimming the excess. Less can be more. Sacrifice the unnecessary to strengthen the essential. Simplify with sincerity."},
+  {n:42,name:"Increase",cn:"益 Yì",lines:[1,0,0,0,0,1],judgment:"Increase. It furthers one to undertake something. It furthers one to cross the great water.",lesson:"A time of growth and generosity — abundance flowing. Act boldly while the favorable wind blows. Give to others and the increase multiplies. Good time for big undertakings."},
+  {n:43,name:"Breakthrough",cn:"夬 Guài",lines:[1,1,1,1,1,0],judgment:"Breakthrough. One must resolutely make the matter known at the court of the king.",lesson:"A decisive breakthrough after pressure builds. Bring things into the open. Resolve clearly and openly — but don't gloat or use force carelessly. Truth breaks through."},
+  {n:44,name:"Coming to Meet",cn:"姤 Gòu",lines:[0,1,1,1,1,1],judgment:"Coming to meet. The maiden is powerful. One should not marry such a maiden.",lesson:"An unexpected encounter or temptation arises. Be cautious of something that seems harmless but could grow into a problem. Notice small negative influences early."},
+  {n:45,name:"Gathering Together",cn:"萃 Cuì",lines:[0,0,0,0,1,1],judgment:"Gathering together. Success. The king approaches his temple.",lesson:"People and resources gather around a center. A time of assembly and collective purpose. Provide a worthy focal point. Great things become possible when forces unite."},
+  {n:46,name:"Pushing Upward",cn:"升 Shēng",lines:[0,1,1,0,0,0],judgment:"Pushing upward has supreme success. Seek the great. Fear not. Departure brings good fortune.",lesson:"Steady upward growth, like a tree from a seed. Effort meets favorable conditions. Advance step by step with persistence — the ascent is supported. Don't fear; keep climbing."},
+  {n:47,name:"Oppression",cn:"困 Kùn",lines:[0,1,0,1,1,0],judgment:"Oppression. Success. Perseverance. The great person brings good fortune. Words are not believed.",lesson:"Exhaustion, being hemmed in, resources drained. A hard, draining time. Stay true inwardly even when outwardly constrained. Words won't help now — endure with dignity."},
+  {n:48,name:"The Well",cn:"井 Jǐng",lines:[0,1,1,0,1,0],judgment:"The Well. The town may be changed, but the well cannot be changed. It neither decreases nor increases.",lesson:"The deep source that nourishes all — unchanging beneath surface change. Return to your fundamental source. Maintain what truly sustains you and others; don't let the well silt up."},
+  {n:49,name:"Revolution",cn:"革 Gé",lines:[1,0,1,1,1,0],judgment:"Revolution. On your own day you are believed. Supreme success. Perseverance furthers. Remorse disappears.",lesson:"Radical, necessary change — molting an old skin. When the time is truly ripe, transform completely. But change only when it's genuinely needed and the timing is right."},
+  {n:50,name:"The Cauldron",cn:"鼎 Dǐng",lines:[0,1,1,1,0,1],judgment:"The Cauldron. Supreme good fortune. Success.",lesson:"Transformation and nourishment — raw becomes refined. A vessel for cultivating the higher self and feeding others. What you cultivate, you become. Nourish what matters."},
+  {n:51,name:"The Arousing Thunder",cn:"震 Zhèn",lines:[1,0,0,1,0,0],judgment:"The Arousing brings success. Shock comes — oh, oh! Laughing words — ha, ha!",lesson:"Sudden shock, awakening thunder. Disruption is information. Stay composed when startled — the one who keeps their center through the shock comes out laughing."},
+  {n:52,name:"Keeping Still Mountain",cn:"艮 Gèn",lines:[0,0,1,0,0,1],judgment:"Keeping still. Keeping the back still so one no longer feels the body. No blame.",lesson:"Stillness, meditation, knowing when to stop. The mountain doesn't move. Quiet the restless mind. There is a time to act and a time to be utterly still — this is the latter."},
+  {n:53,name:"Development",cn:"漸 Jiàn",lines:[0,0,1,0,1,1],judgment:"Development. The maiden is given in marriage. Good fortune. Perseverance furthers.",lesson:"Gradual, steady progress — like a tree growing on a mountain. Real development takes patient stages. Don't skip steps. Slow, proper growth lasts."},
+  {n:54,name:"The Marrying Maiden",cn:"歸妹 Guī Mèi",lines:[1,1,0,1,0,0],judgment:"The marrying maiden. Undertakings bring misfortune. Nothing that would further.",lesson:"Entering a situation in a subordinate or unclear position. Understand your true role before committing. Acting from the wrong position invites trouble. Proceed with awareness."},
+  {n:55,name:"Abundance",cn:"豐 Fēng",lines:[1,0,1,1,0,0],judgment:"Abundance has success. The king attains abundance. Be not sad. Be like the sun at midday.",lesson:"A peak of abundance — but the sun at noon begins to decline. Enjoy and use the fullness now, generously, knowing it's a high point in the cycle. Make hay while it shines."},
+  {n:56,name:"The Wanderer",cn:"旅 Lǚ",lines:[0,0,1,1,0,1],judgment:"The Wanderer. Success through smallness. Perseverance brings good fortune to the wanderer.",lesson:"A transient state — a stranger in unfamiliar territory. Stay humble, cautious, and adaptable. Don't overstay or overreach where you're a guest. Travel light."},
+  {n:57,name:"The Gentle Wind",cn:"巽 Xùn",lines:[0,1,1,0,1,1],judgment:"The Gentle. Success through what is small. It furthers one to have somewhere to go.",lesson:"Penetrating influence, like wind — gentle, persistent, gradual. Steady soft pressure achieves what force can't. Influence subtly and consistently toward a clear aim."},
+  {n:58,name:"The Joyous Lake",cn:"兌 Duì",lines:[1,1,0,1,1,0],judgment:"The Joyous. Success. Perseverance is favorable.",lesson:"Joy, openness, encouragement — the lake reflecting light. Genuine gladness, shared, lifts everyone. Find and spread joy, but let it rest on inner truth, not flattery."},
+  {n:59,name:"Dispersion",cn:"渙 Huàn",lines:[0,1,0,0,1,1],judgment:"Dispersion. Success. The king approaches his temple. It furthers one to cross the great water.",lesson:"Dissolving rigidity and barriers — breaking up what's hardened. Melt hardness of heart and division. Disperse misunderstandings; reunite what was scattered."},
+  {n:60,name:"Limitation",cn:"節 Jié",lines:[1,1,0,0,1,0],judgment:"Limitation. Success. Galling limitation must not be persevered in.",lesson:"Boundaries and structure create freedom. Set healthy limits — but don't make them so harsh they become oppressive. Discipline within reason. Know your measure."},
+  {n:61,name:"Inner Truth",cn:"中孚 Zhōng Fú",lines:[1,1,0,0,1,1],judgment:"Inner truth. Pigs and fishes. Good fortune. It furthers one to cross the great water.",lesson:"Sincerity at the core that moves even the hardest hearts. Lead from genuine inner truth. When you're truly sincere, you can influence anything — even pigs and fishes."},
+  {n:62,name:"Preponderance of the Small",cn:"小過 Xiǎo Guò",lines:[0,0,1,1,0,0],judgment:"Preponderance of the small. Success. The flying bird brings the message: do not strive upward, stay below.",lesson:"A time for small things, attention to detail, modesty. Don't attempt the grand gesture now. The bird should fly low. Exceed in carefulness, not ambition."},
+  {n:63,name:"After Completion",cn:"既濟 Jì Jì",lines:[1,0,1,0,1,0],judgment:"After completion. Success in small matters. Perseverance furthers. At the beginning good fortune, at the end disorder.",lesson:"The goal is reached — but completion is fragile. Don't relax into complacency. Maintain vigilance after success; this is when things quietly start to unravel."},
+  {n:64,name:"Before Completion",cn:"未濟 Wèi Jì",lines:[0,1,0,1,0,1],judgment:"Before completion. Success. But if the little fox gets its tail wet, there is nothing that would further.",lesson:"Almost there — the final, most delicate stage. Don't get careless near the finish, like a fox crossing ice. Maintain care and order through the last step. The threshold of a new order."},
+];
+</script>
+<script>
+// ============================================================
+// WISDOM — mysticism + entrepreneurship practices (from research)
+// ============================================================
+const WISDOM = [
+  {cat:"Morning",title:"Morning Pages (Julia Cameron)",body:"Three pages of longhand, stream-of-consciousness writing, first thing — before the day's noise builds. Not literature, not a diary: a brain-dump that clears mental clutter so the mind is free for real work.",practice:"Don't read them back for the first 8 weeks. The point is unfiltered honesty, not a record."},
+  {cat:"Morning",title:"Intention Setting",body:"Before doing anything, define what you wish to accomplish or attract that day. A single clear intention sets the tone and direction. Entrepreneurs who do this report sharper focus and better decisions.",practice:"One sentence. 'Today I move X forward' or 'Today I am the man who…'"},
+  {cat:"Visualization",title:"The Process Scene",body:"Don't just visualize the end result — visualize yourself doing the work. Writing the proposal. Making the call. The behind-the-scenes reel that makes the outcome feel inevitable. Engage all senses.",practice:"5 minutes: see, hear, feel the work getting done. Make it multi-sensory and real."},
+  {cat:"State",title:"Somatic Resets (Ultradian Rhythm)",body:"The body runs on 90–120 minute focus cycles. Work with them, not against them. Short resets between cycles keep your nervous system resourced — manifestation as precision energy management, not grinding to collapse.",practice:"Box breathing (4-4-4-4), a 60-second shake-out, or a short walk between work blocks."},
+  {cat:"I Ching",title:"The I Ching as Decision Tool",body:"For millennia the I Ching has been used not as fortune-telling but as a mirror for decision-making — a way to access intuition, read timing, and surface considerations the rational mind filters out. Successful entrepreneurs use it to make bolder, clearer decisions they can live with.",practice:"Hold a real question in mind. Draw a hexagram. Don't seek prediction — seek a new angle on the situation."},
+  {cat:"I Ching",title:"As Above, So Below",body:"The I Ching mirrors cause and effect in the natural order, so decision-makers can 'surf the waves of circumstance.' It reveals natural law: timing, cycles, the turning points. Reading it trains pattern recognition.",practice:"After drawing a hexagram, ask: where in my real situation is this pattern already showing up?"},
+  {cat:"Ritual",title:"Daily Rituals as Anchors",body:"Rituals create energetic and psychological coherence — they ground you amid the chaos of building something. Morning meditation, midday affirmation, evening gratitude: sacred acts that infuse the work with alignment and intention.",practice:"Pick ONE anchor per part of the day. Consistency matters more than complexity."},
+  {cat:"Gratitude",title:"Gratitude as a Magnet",body:"Naming what you're grateful for — specifically, daily — shifts your baseline mindset toward abundance. This isn't just feel-good: a positive, clear mind makes better decisions and notices more opportunities.",practice:"Be specific. Not 'my family' but 'the way my kid laughed at dinner.' Specificity is what makes it land."},
+  {cat:"Philosophy",title:"Hermeticism — Mentalism",body:"'The All is Mind.' What you build outside reflects what you've built inside. The magician (and the entrepreneur) operates first on consciousness — clarity of inner vision precedes outer construction.",practice:"Spend 5 minutes constructing a precise mental image of your finished goal — as engineering, not fantasy."},
+  {cat:"Philosophy",title:"Stoic Premeditation",body:"Marcus Aurelius rehearsed the day's friction each morning so nothing could knock him off center. Anticipate what will frustrate or delay you, decide your response in advance, and release what's outside your control.",practice:"Each morning: 'What will test me today, and how will I respond?'"},
+  {cat:"Reflection",title:"The Evening Examen",body:"An ancient practice (Pythagoras, later the Stoics and Ignatius): review the day backward. Where did you act in alignment with who you're becoming? Where from old patterns? No shame — just clear seeing.",practice:"Replay the day in reverse. Thank one moment. Set one intention for tomorrow."},
+  {cat:"Study",title:"Active Recall Over Re-reading",body:"You don't learn by re-reading — you learn by retrieving. After a study session, close the book and write what you remember from memory. The struggle to recall is the learning.",practice:"After each reading session, write 3 things you remember WITHOUT looking. Then check."},
+];
+</script>
+<script>
+// ============================================================
+// THOTH TAROT DATA
+// ============================================================
+// THOTH TAROT — all 78 cards with Crowley/Harris meanings
+// Major Arcana (22) + Minor Arcana (56)
+const THOTH = [
+  // ===== MAJOR ARCANA =====
+  {id:0,arc:"major",name:"The Fool",title:"0 · The Fool",astro:"Air / Uranus",up:"Beginnings, spontaneity, divine madness, infinite potential, the leap into the unknown.",rev:"Recklessness, folly, fear of taking the leap, scattered energy.",path:"Aleph · Kether → Chokmah"},
+  {id:1,arc:"major",name:"The Magus",title:"I · The Magus",astro:"Mercury",up:"Will, skill, communication, the channeling of power into action. As above, so below.",rev:"Manipulation, trickery, scattered will, talking without doing.",path:"Beth · Kether → Binah"},
+  {id:2,arc:"major",name:"The Priestess",title:"II · The Priestess",astro:"Moon",up:"Intuition, the subconscious, hidden knowledge, the veil between worlds, pure potential.",rev:"Secrets withheld, disconnection from intuition, surface over depth.",path:"Gimel · Kether → Tiphareth"},
+  {id:3,arc:"major",name:"The Empress",title:"III · The Empress",astro:"Venus",up:"Creation, fertility, abundance, love, the nurturing of growth, beauty.",rev:"Creative block, dependence, smothering, neglect of self.",path:"Daleth · Chokmah → Binah"},
+  {id:4,arc:"major",name:"The Emperor",title:"IV · The Emperor",astro:"Aries",up:"Authority, structure, leadership, the establishing of order and foundations.",rev:"Tyranny, rigidity, domination, immaturity in power.",path:"Tzaddi · Chokmah → Tiphareth"},
+  {id:5,arc:"major",name:"The Hierophant",title:"V · The Hierophant",astro:"Taurus",up:"Tradition, teaching, the bridge between divine and human, spiritual wisdom, mentorship.",rev:"Dogma, rebellion against structure, false teachers, rigid orthodoxy.",path:"Vau · Chokmah → Chesed"},
+  {id:6,arc:"major",name:"The Lovers",title:"VI · The Lovers",astro:"Gemini",up:"Union, choice, the marriage of opposites, alignment, analysis leading to synthesis.",rev:"Disharmony, indecision, misalignment of values, division.",path:"Zain · Binah → Tiphareth"},
+  {id:7,arc:"major",name:"The Chariot",title:"VII · The Chariot",astro:"Cancer",up:"Triumph through control, willpower in motion, carrying the Grail, directed force.",rev:"Loss of control, scattered direction, aggression without aim.",path:"Cheth · Binah → Geburah"},
+  {id:8,arc:"major",name:"Adjustment",title:"VIII · Adjustment",astro:"Libra",up:"Balance, justice, karma, truth, the precise weighing of action and consequence.",rev:"Imbalance, bias, avoidance of accountability, dishonesty.",path:"Lamed · Geburah → Tiphareth"},
+  {id:9,arc:"major",name:"The Hermit",title:"IX · The Hermit",astro:"Virgo",up:"Inner guidance, solitude, the lamp of wisdom, fertility of the inner search.",rev:"Isolation, withdrawal, refusing wise counsel, lost in the dark.",path:"Yod · Chesed → Tiphareth"},
+  {id:10,arc:"major",name:"Fortune",title:"X · Fortune",astro:"Jupiter",up:"Cycles, change, the turning wheel, luck, the law of perpetual motion.",rev:"Resisting change, bad timing, feeling at the mercy of fate.",path:"Kaph · Chesed → Netzach"},
+  {id:11,arc:"major",name:"Lust",title:"XI · Lust",astro:"Leo",up:"Raw life-force, passion, courage, the joyful union of strength and desire, vitality harnessed.",rev:"Overindulgence, burnout, force without direction, suppressed vitality.",path:"Teth · Chesed → Geburah"},
+  {id:12,arc:"major",name:"The Hanged Man",title:"XII · The Hanged Man",astro:"Water",up:"Surrender, sacrifice, a new perspective through reversal, suspension before rebirth.",rev:"Stagnation, pointless martyrdom, resistance to letting go.",path:"Mem · Geburah → Hod"},
+  {id:13,arc:"major",name:"Death",title:"XIII · Death",astro:"Scorpio",up:"Transformation, the necessary end, decay that feeds new growth, profound change.",rev:"Resistance to change, clinging to the dead, fear of transition.",path:"Nun · Tiphareth → Netzach"},
+  {id:14,arc:"major",name:"Art",title:"XIV · Art",astro:"Sagittarius",up:"Alchemy, synthesis, the blending of opposites into something new, tempering, integration.",rev:"Imbalance, clashing elements, impatience with the process.",path:"Samekh · Tiphareth → Yesod"},
+  {id:15,arc:"major",name:"The Devil",title:"XV · The Devil",astro:"Capricorn",up:"Material force, ambition, the creative use of matter, mirth, the embrace of the physical.",rev:"Bondage, addiction, materialism, being ruled by base drives.",path:"Ayin · Tiphareth → Hod"},
+  {id:16,arc:"major",name:"The Tower",title:"XVI · The Tower",astro:"Mars",up:"Sudden upheaval, the destruction of false structures, liberating catastrophe, awakening.",rev:"Avoided disaster, fear of change, clinging to crumbling structures.",path:"Pe · Netzach → Hod"},
+  {id:17,arc:"major",name:"The Star",title:"XVII · The Star",astro:"Aquarius",up:"Hope, inspiration, serenity, the pouring out of cosmic grace, renewal after the storm.",rev:"Despair, disconnection, loss of faith, blocked inspiration.",path:"He · Chokmah → Tiphareth"},
+  {id:18,arc:"major",name:"The Moon",title:"XVIII · The Moon",astro:"Pisces",up:"Illusion, the dark night, intuition through fear, the threshold of the unknown.",rev:"Confusion lifting, releasing fear, deception revealed.",path:"Qoph · Netzach → Malkuth"},
+  {id:19,arc:"major",name:"The Sun",title:"XIX · The Sun",astro:"Sun",up:"Joy, vitality, clarity, success, the radiant truth, freedom and conscious life.",rev:"Temporary clouds, ego, burnout, delayed joy.",path:"Resh · Hod → Yesod"},
+  {id:20,arc:"major",name:"The Aeon",title:"XX · The Aeon",astro:"Fire / Spirit",up:"Awakening, judgment, the call to a higher state, rebirth, the new age dawning.",rev:"Self-doubt, ignoring the call, fear of renewal.",path:"Shin · Hod → Malkuth"},
+  {id:21,arc:"major",name:"The Universe",title:"XXI · The Universe",astro:"Saturn / Earth",up:"Completion, wholeness, the fulfilled work, integration, the dance of the cosmos.",rev:"Incompletion, loose ends, feeling stuck before the finish.",path:"Tau · Yesod → Malkuth"},
+
+  // ===== MINOR ARCANA — WANDS (Fire) =====
+  {id:22,arc:"wands",name:"Ace of Wands",title:"Ace of Wands",astro:"Root of Fire",up:"Pure creative force, spark of will, the seed of energy and passion.",rev:"Blocked energy, false start, scattered fire.",path:""},
+  {id:23,arc:"wands",name:"Two of Wands",title:"Two of Wands · Dominion",astro:"Mars in Aries",up:"Dominion, bold vision, the courage to command, power directed by will.",rev:"Domineering, restlessness, fear of bold action.",path:""},
+  {id:24,arc:"wands",name:"Three of Wands",title:"Three of Wands · Virtue",astro:"Sun in Aries",up:"Virtue, established strength, expansion, the reward of bold action.",rev:"Overextension, delays, arrogance.",path:""},
+  {id:25,arc:"wands",name:"Four of Wands",title:"Four of Wands · Completion",astro:"Venus in Aries",up:"Completion, a stable foundation, celebration, the settling of energy into form.",rev:"Instability, incomplete work, lack of harmony.",path:""},
+  {id:26,arc:"wands",name:"Five of Wands",title:"Five of Wands · Strife",astro:"Saturn in Leo",up:"Strife, friction, competition, the clash of energies that forges growth.",rev:"Avoided conflict, inner tension, burnout from struggle.",path:""},
+  {id:27,arc:"wands",name:"Six of Wands",title:"Six of Wands · Victory",astro:"Jupiter in Leo",up:"Victory, recognition, triumph after struggle, earned success.",rev:"Hollow win, ego, fear of failure.",path:""},
+  {id:28,arc:"wands",name:"Seven of Wands",title:"Seven of Wands · Valour",astro:"Mars in Leo",up:"Valour, courage under pressure, holding your ground, defending your position.",rev:"Overwhelm, giving up the high ground, defensiveness.",path:""},
+  {id:29,arc:"wands",name:"Eight of Wands",title:"Eight of Wands · Swiftness",astro:"Mercury in Sagittarius",up:"Swiftness, rapid movement, communication, energy released toward a target.",rev:"Delays, haste, scattered messages.",path:""},
+  {id:30,arc:"wands",name:"Nine of Wands",title:"Nine of Wands · Strength",astro:"Moon in Sagittarius",up:"Strength, resilience, the reserve of power, readiness despite fatigue.",rev:"Exhaustion, paranoia, refusing to rest.",path:""},
+  {id:31,arc:"wands",name:"Ten of Wands",title:"Ten of Wands · Oppression",astro:"Saturn in Sagittarius",up:"Oppression, the burden of too much, force without wisdom, overload.",rev:"Releasing burdens, delegation, refusing to carry it all.",path:""},
+  {id:32,arc:"wands",name:"Princess of Wands",title:"Princess of Wands",astro:"Earth of Fire",up:"Brilliance, daring, raw creative enthusiasm, the spark seeking form.",rev:"Recklessness, theatrics, scattered passion.",path:""},
+  {id:33,arc:"wands",name:"Prince of Wands",title:"Prince of Wands",astro:"Air of Fire",up:"Swift action, will in motion, the charismatic mover, decisive force.",rev:"Impulsiveness, cruelty, hot-headedness.",path:""},
+  {id:34,arc:"wands",name:"Queen of Wands",title:"Queen of Wands",astro:"Water of Fire",up:"Steady fire, magnetic authority, adaptability, warmth with strength.",rev:"Domineering, jealousy, smothering intensity.",path:""},
+  {id:35,arc:"wands",name:"Knight of Wands",title:"Knight of Wands",astro:"Fire of Fire",up:"Pure fiery force, swift and fierce, the active principle, bold leadership.",rev:"Volatility, burnout, force without aim.",path:""},
+
+  // ===== CUPS (Water) =====
+  {id:36,arc:"cups",name:"Ace of Cups",title:"Ace of Cups",astro:"Root of Water",up:"Pure emotional force, love, the open heart, the wellspring of feeling.",rev:"Blocked emotion, emptiness, closed heart.",path:""},
+  {id:37,arc:"cups",name:"Two of Cups",title:"Two of Cups · Love",astro:"Venus in Cancer",up:"Love, union, harmony of hearts, mutual flow, deep connection.",rev:"Imbalance, broken bond, conditional love.",path:""},
+  {id:38,arc:"cups",name:"Three of Cups",title:"Three of Cups · Abundance",astro:"Mercury in Cancer",up:"Abundance, joy shared, celebration, the overflowing of good feeling.",rev:"Excess, shallow pleasure, isolation.",path:""},
+  {id:39,arc:"cups",name:"Four of Cups",title:"Four of Cups · Luxury",astro:"Moon in Cancer",up:"Luxury, comfort, but also the seed of stagnation; pleasure that risks complacency.",rev:"Boredom, missed opportunity, dissatisfaction.",path:""},
+  {id:40,arc:"cups",name:"Five of Cups",title:"Five of Cups · Disappointment",astro:"Mars in Scorpio",up:"Disappointment, the bitterness in pleasure, loss felt, sorrow.",rev:"Acceptance, moving past grief, finding what remains.",path:""},
+  {id:41,arc:"cups",name:"Six of Cups",title:"Six of Cups · Pleasure",astro:"Sun in Scorpio",up:"Pleasure, harmony restored, nostalgia, the joy of the present moment.",rev:"Living in the past, naivety, fading joy.",path:""},
+  {id:42,arc:"cups",name:"Seven of Cups",title:"Seven of Cups · Debauch",astro:"Venus in Scorpio",up:"Debauch, illusion, the poison in pleasure, fantasy that corrupts.",rev:"Clarity returning, breaking illusion, sober choice.",path:""},
+  {id:43,arc:"cups",name:"Eight of Cups",title:"Eight of Cups · Indolence",astro:"Saturn in Pisces",up:"Indolence, walking away from what no longer fulfills, emotional withdrawal to seek more.",rev:"Fear of leaving, drifting, clinging to the empty.",path:""},
+  {id:44,arc:"cups",name:"Nine of Cups",title:"Nine of Cups · Happiness",astro:"Jupiter in Pisces",up:"Happiness, emotional fulfillment, the wish granted, contentment.",rev:"Smugness, overindulgence, hollow satisfaction.",path:""},
+  {id:45,arc:"cups",name:"Ten of Cups",title:"Ten of Cups · Satiety",astro:"Mars in Pisces",up:"Satiety, fullness of feeling, but also the point where more becomes too much.",rev:"Disrupted harmony, emotional excess, restlessness.",path:""},
+  {id:46,arc:"cups",name:"Princess of Cups",title:"Princess of Cups",astro:"Earth of Water",up:"Gentleness, romantic imagination, the dreamy seed of emotion, receptivity.",rev:"Escapism, oversensitivity, emotional naivety.",path:""},
+  {id:47,arc:"cups",name:"Prince of Cups",title:"Prince of Cups",astro:"Air of Water",up:"Emotional intelligence in motion, calm depth, the artist, subtle intensity.",rev:"Manipulation, hidden motives, moodiness.",path:""},
+  {id:48,arc:"cups",name:"Queen of Cups",title:"Queen of Cups",astro:"Water of Water",up:"Reflective depth, intuition, the still pool, deep emotional wisdom.",rev:"Overwhelm, emotional flooding, lost boundaries.",path:""},
+  {id:49,arc:"cups",name:"Knight of Cups",title:"Knight of Cups",astro:"Fire of Water",up:"Passionate feeling driving forward, the romantic crusader, emotion in action.",rev:"Moodiness, jealousy, emotion overpowering reason.",path:""},
+
+  // ===== SWORDS (Air) =====
+  {id:50,arc:"swords",name:"Ace of Swords",title:"Ace of Swords",astro:"Root of Air",up:"Pure intellect, clarity, the sword of truth, mental breakthrough, decisive insight.",rev:"Confusion, misused logic, clouded judgment.",path:""},
+  {id:51,arc:"swords",name:"Two of Swords",title:"Two of Swords · Peace",astro:"Moon in Libra",up:"Peace, truce, balance held between opposing forces, mental equilibrium.",rev:"Stalemate, avoidance, fragile calm.",path:""},
+  {id:52,arc:"swords",name:"Three of Swords",title:"Three of Swords · Sorrow",astro:"Saturn in Libra",up:"Sorrow, the necessary cut, heartbreak that clarifies, painful truth.",rev:"Healing, releasing pain, processing grief.",path:""},
+  {id:53,arc:"swords",name:"Four of Swords",title:"Four of Swords · Truce",astro:"Jupiter in Libra",up:"Truce, rest, recovery, the mind at peace after conflict, strategic withdrawal.",rev:"Restlessness, avoiding needed rest, stagnation.",path:""},
+  {id:54,arc:"swords",name:"Five of Swords",title:"Five of Swords · Defeat",astro:"Venus in Aquarius",up:"Defeat, hollow victory, the cost of winning at all costs, conflict's wreckage.",rev:"Reconciliation, learning from loss, releasing resentment.",path:""},
+  {id:55,arc:"swords",name:"Six of Swords",title:"Six of Swords · Science",astro:"Mercury in Aquarius",up:"Science, clear method, passage to calmer waters, intellect bringing order.",rev:"Stuck in transit, mental fog, resisting the move.",path:""},
+  {id:56,arc:"swords",name:"Seven of Swords",title:"Seven of Swords · Futility",astro:"Moon in Aquarius",up:"Futility, half-measures, the unstable plan, effort that may not hold.",rev:"Rethinking strategy, abandoning a doomed plan.",path:""},
+  {id:57,arc:"swords",name:"Eight of Swords",title:"Eight of Swords · Interference",astro:"Jupiter in Gemini",up:"Interference, restriction, the mind trapped by its own thoughts, indecision.",rev:"Breaking free, seeing the open door, releasing limits.",path:""},
+  {id:58,arc:"swords",name:"Nine of Swords",title:"Nine of Swords · Cruelty",astro:"Mars in Gemini",up:"Cruelty, anguish, the mind turned against itself, nightmare and worry.",rev:"Anxiety easing, facing fears, dawn after the dark.",path:""},
+  {id:59,arc:"swords",name:"Ten of Swords",title:"Ten of Swords · Ruin",astro:"Sun in Gemini",up:"Ruin, the end of a mental cycle, rock bottom that clears the way, total collapse.",rev:"Recovery, the only way up, surviving the worst.",path:""},
+  {id:60,arc:"swords",name:"Princess of Swords",title:"Princess of Swords",astro:"Earth of Air",up:"Sharp wit, vigilance, the practical mind, grounding ideas into action.",rev:"Vengefulness, cold logic, scattered thoughts.",path:""},
+  {id:61,arc:"swords",name:"Prince of Swords",title:"Prince of Swords",astro:"Air of Air",up:"Pure intellect in motion, brilliant ideas, the analytical mover, mental agility.",rev:"Overthinking, ruthless logic, ideas without follow-through.",path:""},
+  {id:62,arc:"swords",name:"Queen of Swords",title:"Queen of Swords",astro:"Water of Air",up:"Clear perception, sharp discernment, truth without illusion, independent mind.",rev:"Coldness, harsh judgment, bitterness.",path:""},
+  {id:63,arc:"swords",name:"Knight of Swords",title:"Knight of Swords",astro:"Fire of Air",up:"Fierce intellect, decisive thought, the warrior mind, ideas charging forward.",rev:"Recklessness, destructive logic, all attack no defense.",path:""},
+
+  // ===== DISKS (Earth) =====
+  {id:64,arc:"disks",name:"Ace of Disks",title:"Ace of Disks",astro:"Root of Earth",up:"Pure material force, the seed of wealth, manifestation, tangible new beginning.",rev:"Missed opportunity, material blockage, greed.",path:""},
+  {id:65,arc:"disks",name:"Two of Disks",title:"Two of Disks · Change",astro:"Jupiter in Capricorn",up:"Change, the dance of balance, managing flux, harmony through movement.",rev:"Imbalance, overwhelm, dropping the juggle.",path:""},
+  {id:66,arc:"disks",name:"Three of Disks",title:"Three of Disks · Works",astro:"Mars in Capricorn",up:"Works, skilled labor, building together, the craftsman's mastery.",rev:"Shoddy work, poor teamwork, lack of skill.",path:""},
+  {id:67,arc:"disks",name:"Four of Disks",title:"Four of Disks · Power",astro:"Sun in Capricorn",up:"Power, established security, holding what's built, stable foundations.",rev:"Hoarding, rigidity, fear of loss.",path:""},
+  {id:68,arc:"disks",name:"Five of Disks",title:"Five of Disks · Worry",astro:"Mercury in Taurus",up:"Worry, material strain, the fear of lack, hardship that tests.",rev:"Recovery, finding support, easing of strain.",path:""},
+  {id:69,arc:"disks",name:"Six of Disks",title:"Six of Disks · Success",astro:"Moon in Taurus",up:"Success, the balanced flow of giving and receiving, generosity, material harmony.",rev:"Imbalance in exchange, strings attached, debt.",path:""},
+  {id:70,arc:"disks",name:"Seven of Disks",title:"Seven of Disks · Failure",astro:"Saturn in Taurus",up:"Failure, the stalled effort, fear that growth has stopped, patience tested.",rev:"Renewed effort, reassessing, the long game paying off.",path:""},
+  {id:71,arc:"disks",name:"Eight of Disks",title:"Eight of Disks · Prudence",astro:"Sun in Virgo",up:"Prudence, diligent skill-building, careful cultivation, mastery through repetition.",rev:"Perfectionism, tedium, cutting corners.",path:""},
+  {id:72,arc:"disks",name:"Nine of Disks",title:"Nine of Disks · Gain",astro:"Venus in Virgo",up:"Gain, material reward, self-sufficient abundance, the fruits of discipline.",rev:"Overdependence on wealth, isolation, hollow gain.",path:""},
+  {id:73,arc:"disks",name:"Ten of Disks",title:"Ten of Disks · Wealth",astro:"Mercury in Virgo",up:"Wealth, completion of the material cycle, legacy, lasting prosperity.",rev:"Stagnant wealth, material excess without meaning.",path:""},
+  {id:74,arc:"disks",name:"Princess of Disks",title:"Princess of Disks",astro:"Earth of Earth",up:"Fertile potential, pregnancy of ideas into matter, grounded creativity, the seed in soil.",rev:"Wastefulness, materialism, blocked manifestation.",path:""},
+  {id:75,arc:"disks",name:"Prince of Disks",title:"Prince of Disks",astro:"Air of Earth",up:"Steady builder, practical action, methodical progress, manifestation in motion.",rev:"Stubbornness, drudgery, resistance to change.",path:""},
+  {id:76,arc:"disks",name:"Queen of Disks",title:"Queen of Disks",astro:"Water of Earth",up:"Nurturing abundance, fertile wisdom, the caretaker of resources, grounded warmth.",rev:"Smothering, material obsession, self-neglect.",path:""},
+  {id:77,arc:"disks",name:"Knight of Disks",title:"Knight of Disks",astro:"Fire of Earth",up:"Tireless work, reliable force, the harvester, patient relentless progress.",rev:"Plodding, stubbornness, all work no vision.",path:""},
+];
+
+// SPREADS — research-backed layouts
+const SPREADS = [
+  { id:"daily", name:"Daily Card", cards:1, desc:"A single card for the day's guidance. Pull each morning.",
+    positions:["The Day"] },
+  { id:"three", name:"Three Card", cards:3, desc:"The classic. Flexible — read as Past/Present/Future, Situation/Action/Outcome, or Mind/Body/Spirit.",
+    positions:["Past / Situation","Present / Action","Future / Outcome"] },
+  { id:"decision", name:"Decision Cross", cards:5, desc:"For choosing between two paths. Five cards in a cross.",
+    positions:["The Heart of It","Option A","Option B","Outcome of A","Outcome of B"] },
+  { id:"horseshoe", name:"Horseshoe", cards:7, desc:"A seven-card arc — a panoramic view of a situation's full journey.",
+    positions:["Past Influences","Present","Hidden Factors","Obstacles","External Influences","Guidance","Likely Outcome"] },
+  { id:"celtic", name:"Celtic Cross", cards:10, desc:"The deep dive. Ten cards for complex, multi-layered questions.",
+    positions:["Present","The Challenge","Foundation (Past)","Recent Past","Crown (Possible)","Near Future","Your Stance","External Environment","Hopes & Fears","Final Outcome"] },
+  { id:"shadow", name:"Shadow Work", cards:5, desc:"For inner integration. Surfaces what's hidden and how to work with it.",
+    positions:["The Shadow (what's hidden)","Its Root","How It Shows Up","What It Protects","Path to Integration"] },
+  { id:"tree", name:"Tree of Life", cards:10, desc:"The full Qabalistic spread — one card per Sephirah, top of the Tree to the bottom.",
+    positions:["Kether — Crown / Spirit","Chokmah — Wisdom / Will","Binah — Understanding","Chesed — Mercy / Expansion","Geburah — Severity / Discipline","Tiphareth — Beauty / Self","Netzach — Victory / Desire","Hod — Splendor / Intellect","Yesod — Foundation / Subconscious","Malkuth — Kingdom / Manifestation"] },
+];
+
+
+</script>
+<script>
+// ============================================================
+// STORAGE
+// ============================================================
+const DB = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem('sanctum_' + key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  },
+  set(key, val) {
+    try { localStorage.setItem('sanctum_' + key, JSON.stringify(val)); return true; }
+    catch { return false; }
+  }
+};
+
+function todayStr() {
+  return new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+function dateKey(d = new Date()) {
+  return d.toISOString().slice(0,10);
+}
+function timeStamp() {
+  return new Date().toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+}
+function flash(msg) {
+  const f = document.createElement('div');
+  f.className = 'saved-flash';
+  f.textContent = msg;
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 2000);
+}
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// daily hexagram (changes per day, deterministic)
+function dailyHex() {
+  const seed = parseInt(dateKey().replace(/-/g,''));
+  return ICHING[seed % 64];
+}
+// daily tarot card (deterministic per day, different seed offset from hexagram)
+function dailyCard() {
+  const seed = parseInt(dateKey().replace(/-/g,''));
+  return THOTH[(seed * 7 + 13) % 78];
+}
+</script>
+<script>
+// ============================================================
+// APP STATE + ROUTER
+// ============================================================
+let currentTab = DB.get('tab', 'today');
+
+const TABS = [
+  { id:'today',    label:'Today',     icon:'☉' },
+  { id:'pages',    label:'Pages',     icon:'✒' },
+  { id:'gratitude',label:'Gratitude', icon:'❖' },
+  { id:'meditate', label:'Meditate',  icon:'☽' },
+  { id:'ritual',   label:'Ritual',    icon:'⛧' },
+  { id:'tarot',    label:'Tarot',     icon:'🜛' },
+  { id:'iching',   label:'I Ching',   icon:'䷀' },
+  { id:'study',    label:'Study',     icon:'❧' },
+  { id:'wisdom',   label:'Wisdom',    icon:'✦' },
+];
+
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${renderHeader()}
+    ${renderNav()}
+    <main id="main">${renderPanel()}</main>
+    <div class="footer-mantra">Know Thyself · As Above, So Below</div>
+  `;
+  attachPanelHandlers();
+}
+
+function renderHeader() {
+  return `
+    <div class="header">
+      <div class="glyph-bg">☉</div>
+      <h1>The <span class="em">Sanctum</span></h1>
+      <div class="sub">Journal · Ritual · Tarot · Oracle · Meditation</div>
+      <div class="date">${todayStr()}</div>
+    </div>
+  `;
+}
+
+function renderNav() {
+  return `<div class="nav">${TABS.map(t => `
+    <button class="${currentTab===t.id?'active':''}" onclick="switchTab('${t.id}')">
+      <span class="icon">${t.icon}</span>${t.label}
+    </button>`).join('')}</div>`;
+}
+
+function switchTab(id) {
+  currentTab = id;
+  DB.set('tab', id);
+  document.getElementById('main').innerHTML = renderPanel();
+  document.querySelectorAll('.nav button').forEach((b,i) => {
+    b.classList.toggle('active', TABS[i].id === id);
+  });
+  attachPanelHandlers();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPanel() {
+  switch(currentTab) {
+    case 'today': return panelToday();
+    case 'pages': return panelPages();
+    case 'gratitude': return panelGratitude();
+    case 'meditate': return panelMeditate();
+    case 'ritual': return panelRitual();
+    case 'tarot': return panelTarot();
+    case 'iching': return panelIChing();
+    case 'study': return panelStudy();
+    case 'wisdom': return panelWisdom();
+    default: return panelToday();
+  }
+}
+</script>
+<script>
+// ============================================================
+// PANEL: TODAY (dashboard / quick entry)
+// ============================================================
+function panelToday() {
+  const hex = dailyHex();
+  const card = dailyCard();
+  const intention = DB.get('intention_' + dateKey(), '');
+  const affirmations = DB.get('affirmations', []);
+  const todayAffirm = affirmations.length ? affirmations[new Date().getDate() % affirmations.length] : null;
+
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--gold)"></div>
+      <div class="section-title">The Day Begins</div>
+      <div class="section-sub">Set your frame before the world sets it</div>
+      <label class="field-label">Today's Intention</label>
+      <input type="text" id="intentionInput" placeholder="Today I am the man who…" value="${esc(intention)}" />
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-gold" onclick="saveIntention()">Set Intention</button>
+      </div>
+    </div>
+
+    ${todayAffirm ? `
+    <div class="card">
+      <div class="card-accent" style="background:var(--rose)"></div>
+      <div class="section-sub">Today's Affirmation</div>
+      <div class="affirm-display" style="min-height:auto;padding:14px 0">"${esc(todayAffirm)}"</div>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--gold)"></div>
+      <div class="section-sub">Today's Card · Drawn for ${dateKey()}</div>
+      <div class="hexagram-display" style="padding:10px">
+        <div class="hex-number">${esc(card.title)}</div>
+        <div class="hex-name" style="font-size:24px;color:var(--goldHi)">${esc(card.name)}</div>
+        <div class="hex-chinese" style="font-size:13px">${esc(card.astro)}</div>
+        <div class="hex-judgment">${esc(card.up)}</div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="switchTab('tarot')">Open the Tarot →</button>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-sub">Today's Hexagram · Drawn for ${dateKey()}</div>
+      <div class="hexagram-display" style="padding:10px">
+        ${hexLinesHTML(hex.lines)}
+        <div class="hex-number">№ ${hex.n}</div>
+        <div class="hex-name" style="font-size:24px">${hex.name}</div>
+        <div class="hex-chinese">${hex.cn}</div>
+        <div class="hex-judgment">${esc(hex.lesson)}</div>
+      </div>
+      <button class="btn btn-violet btn-full" onclick="switchTab('iching')">Study the I Ching →</button>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--teal)"></div>
+      <div class="section-title">Quick Paths</div>
+      <div class="section-sub">Where will you go?</div>
+      <div class="btn-row">
+        <button class="btn" onclick="switchTab('pages')">✒ Morning Pages</button>
+        <button class="btn" onclick="switchTab('gratitude')">❖ Gratitude</button>
+        <button class="btn" onclick="switchTab('ritual')">⛧ Log a Ritual</button>
+        <button class="btn" onclick="switchTab('study')">❧ Study Notes</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveIntention() {
+  const v = document.getElementById('intentionInput').value;
+  DB.set('intention_' + dateKey(), v);
+  flash('Intention set');
+}
+
+function hexLinesHTML(lines) {
+  // lines bottom→top; display top→bottom so reverse
+  const rev = [...lines].reverse();
+  return `<div class="hex-lines">${rev.map(l =>
+    `<div class="hex-line"><div class="hex-bar ${l ? '' : 'broken'}"></div></div>`
+  ).join('')}</div>`;
+}
+</script>
+<script>
+// ============================================================
+// PANEL: MORNING PAGES (freewriting / mind dump)
+// ============================================================
+function panelPages() {
+  const entries = DB.get('pages', []);
+  const prompts = [
+    "What's loudest in my mind right now?",
+    "What am I avoiding?",
+    "What would make today great?",
+    "What's the truth I'm not saying?",
+    "What do I need to let go of?",
+    "What's the next right action?",
+  ];
+
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-title">Morning Pages</div>
+      <div class="section-sub">Mind Dump · Unfiltered · For Your Eyes Only</div>
+      <div class="lead">Write whatever surfaces. Don't edit, don't judge, don't make it good. The point is to clear the mental clutter before the day builds. Just let it pour out.</div>
+      <div style="margin-bottom:14px">${prompts.map(p =>
+        `<span class="prompt-chip" onclick="insertPrompt('${esc(p).replace(/'/g,"\\'")}')">${esc(p)}</span>`
+      ).join('')}</div>
+      <textarea class="freewrite" id="pagesText" placeholder="Begin here. Let it flow…" oninput="updateWordCount()"></textarea>
+      <div class="word-count" id="wordCount">0 words</div>
+      <button class="btn btn-violet btn-full" onclick="savePage()" style="margin-top:8px">Save & Clear</button>
+    </div>
+
+    ${entries.length ? `
+    <div class="card">
+      <div class="section-sub">Past Pages · ${entries.length}</div>
+      ${entries.slice(0,30).map((e,i) => `
+        <div class="entry" onclick="viewEntry('pages',${i})">
+          <div class="entry-date">${esc(e.date)} · ${e.words} words</div>
+          <div class="entry-preview">${esc(e.text.slice(0,140))}</div>
+        </div>`).join('')}
+    </div>` : '<div class="empty-note">Your pages will collect here. Begin above.</div>'}
+  </div>`;
+}
+
+function insertPrompt(p) {
+  const ta = document.getElementById('pagesText');
+  ta.value += (ta.value ? '\n\n' : '') + p + '\n';
+  ta.focus();
+  updateWordCount();
+}
+function updateWordCount() {
+  const t = document.getElementById('pagesText').value.trim();
+  const n = t ? t.split(/\s+/).length : 0;
+  document.getElementById('wordCount').textContent = n + ' words';
+}
+function savePage() {
+  const t = document.getElementById('pagesText').value.trim();
+  if (!t) { flash('Nothing to save'); return; }
+  const entries = DB.get('pages', []);
+  entries.unshift({ date: timeStamp(), text: t, words: t.split(/\s+/).length });
+  DB.set('pages', entries);
+  flash('Pages saved');
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+</script>
+<script>
+// ============================================================
+// PANEL: GRATITUDE + AFFIRMATIONS
+// ============================================================
+function panelGratitude() {
+  const today = DB.get('gratitude_' + dateKey(), ['','','']);
+  const affirmations = DB.get('affirmations', []);
+  const history = DB.get('gratitudeHistory', []);
+
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--rose)"></div>
+      <div class="section-title">Gratitude</div>
+      <div class="section-sub">Specific · Daily · The Abundance Magnet</div>
+      <div class="lead">Be specific. Not "my family" but "the way my kid laughed at dinner." Specificity is what makes gratitude actually shift your baseline.</div>
+      ${[0,1,2].map(i => `
+        <div class="grat-line">
+          <span class="grat-num">0${i+1}</span>
+          <input class="grat-input" id="grat${i}" placeholder="I'm grateful for…" value="${esc(today[i]||'')}" />
+        </div>`).join('')}
+      <button class="btn btn-gold btn-full" onclick="saveGratitude()" style="margin-top:10px">Save Today's Gratitude</button>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--goldHi)"></div>
+      <div class="section-title">Affirmations</div>
+      <div class="section-sub">Declarations · Present Tense · Spoken as Truth</div>
+      <div class="lead">Write affirmations in the present tense, as if already true. One will surface on your Today screen each day.</div>
+      <input type="text" id="newAffirm" placeholder="I am… / I have… / I create…" />
+      <button class="btn btn-gold btn-full" onclick="addAffirmation()" style="margin-top:10px">Add Affirmation</button>
+      ${affirmations.length ? `
+        <div class="divider"></div>
+        ${affirmations.map((a,i) => `
+          <div class="grat-line">
+            <span class="grat-num" style="color:var(--rose)">✦</span>
+            <div style="flex:1;color:var(--textHi);font-style:italic">"${esc(a)}"</div>
+            <button class="btn btn-sm" onclick="removeAffirmation(${i})" style="padding:4px 10px">✕</button>
+          </div>`).join('')}
+      ` : ''}
+    </div>
+
+    ${history.length ? `
+    <div class="card">
+      <div class="section-sub">Gratitude History</div>
+      ${history.slice(0,14).map(h => `
+        <div class="entry" style="cursor:default">
+          <div class="entry-date">${esc(h.date)}</div>
+          <div class="entry-preview" style="-webkit-line-clamp:3">${h.items.map(x=>'• '+esc(x)).join('<br>')}</div>
+        </div>`).join('')}
+    </div>` : ''}
+  </div>`;
+}
+
+function saveGratitude() {
+  const items = [0,1,2].map(i => document.getElementById('grat'+i).value.trim()).filter(Boolean);
+  if (!items.length) { flash('Add at least one'); return; }
+  DB.set('gratitude_' + dateKey(), [
+    document.getElementById('grat0').value,
+    document.getElementById('grat1').value,
+    document.getElementById('grat2').value,
+  ]);
+  const history = DB.get('gratitudeHistory', []);
+  const existingIdx = history.findIndex(h => h.key === dateKey());
+  const entry = { key: dateKey(), date: todayStr(), items };
+  if (existingIdx >= 0) history[existingIdx] = entry;
+  else history.unshift(entry);
+  DB.set('gratitudeHistory', history);
+  flash('Gratitude saved');
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+function addAffirmation() {
+  const v = document.getElementById('newAffirm').value.trim();
+  if (!v) return;
+  const a = DB.get('affirmations', []);
+  a.push(v);
+  DB.set('affirmations', a);
+  flash('Affirmation added');
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+function removeAffirmation(i) {
+  const a = DB.get('affirmations', []);
+  a.splice(i,1);
+  DB.set('affirmations', a);
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+</script>
+<script>
+// ============================================================
+// PANEL: RITUAL JOURNAL (magickal practice log)
+// ============================================================
+function panelRitual() {
+  const entries = DB.get('rituals', []);
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-title">Ritual Journal</div>
+      <div class="section-sub">Practice · Intention · Result</div>
+      <div class="lead">Record your magickal and contemplative work. The record itself is part of the practice — patterns reveal themselves over time, and tracking intention against result is how you refine the craft.</div>
+
+      <label class="field-label">Practice / Working</label>
+      <input type="text" id="ritName" placeholder="e.g. LBRP, sigil charging, meditation, scrying…" />
+
+      <label class="field-label" style="margin-top:14px">Intention / Purpose</label>
+      <input type="text" id="ritIntent" placeholder="What was this working for?" />
+
+      <label class="field-label" style="margin-top:14px">The Working — What Happened</label>
+      <textarea id="ritBody" style="min-height:140px" placeholder="Describe the ritual, what you observed, sensations, images, signs, state of mind…"></textarea>
+
+      <label class="field-label" style="margin-top:14px">Conditions (optional)</label>
+      <input type="text" id="ritCond" placeholder="Moon phase, planetary hour, location, tools…" />
+
+      <button class="btn btn-violet btn-full" onclick="saveRitual()" style="margin-top:14px">Record Working</button>
+    </div>
+
+    ${entries.length ? `
+    <div class="card">
+      <div class="section-sub">The Record · ${entries.length} workings</div>
+      ${entries.slice(0,40).map((e,i) => `
+        <div class="entry" onclick="viewEntry('rituals',${i})">
+          <div class="entry-date">${esc(e.date)}${e.cond?' · '+esc(e.cond):''}</div>
+          <div class="entry-title">${esc(e.name)}</div>
+          <div class="entry-preview">${e.intent?'<em>'+esc(e.intent)+'</em> — ':''}${esc(e.body.slice(0,100))}</div>
+        </div>`).join('')}
+    </div>` : '<div class="empty-note">Your workings will be recorded here.</div>'}
+  </div>`;
+}
+
+function saveRitual() {
+  const name = document.getElementById('ritName').value.trim();
+  const body = document.getElementById('ritBody').value.trim();
+  if (!name && !body) { flash('Nothing to record'); return; }
+  const entries = DB.get('rituals', []);
+  entries.unshift({
+    date: timeStamp(),
+    name: name || 'Untitled working',
+    intent: document.getElementById('ritIntent').value.trim(),
+    body,
+    cond: document.getElementById('ritCond').value.trim(),
+  });
+  DB.set('rituals', entries);
+  flash('Working recorded');
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+</script>
+<script>
+// ============================================================
+// PANEL: STUDY NOTES (per book / topic)
+// ============================================================
+function panelStudy() {
+  const books = DB.get('books', []);
+  const activeId = DB.get('activeBook', null);
+  const active = books.find(b => b.id === activeId);
+
+  if (active) {
+    return `<div class="panel">
+      <div class="card">
+        <div class="card-accent" style="background:var(--ember)"></div>
+        <button class="btn btn-sm" onclick="closeBook()" style="margin-bottom:14px">← All Studies</button>
+        <div class="section-title">${esc(active.title)}</div>
+        <div class="section-sub">${esc(active.author||'')} ${active.author?'·':''} ${active.notes.length} notes</div>
+
+        <label class="field-label">New Note / Highlight / Insight</label>
+        <textarea id="noteBody" style="min-height:120px" placeholder="Capture a quote, an insight, a question, a connection…"></textarea>
+        <label class="field-label" style="margin-top:10px">Page / Chapter (optional)</label>
+        <input type="text" id="notePage" placeholder="p. 42 / Ch. 3" />
+        <button class="btn btn-full" onclick="addNote()" style="margin-top:12px;background:rgba(200,122,74,0.14);border-color:rgba(200,122,74,0.4);color:var(--ember)">Add Note</button>
+
+        ${active.notes.length ? `<div class="divider"></div>
+          ${active.notes.map((nt,i) => `
+            <div class="wisdom-card" style="border-left-color:var(--ember)">
+              ${nt.page?`<div class="mono" style="font-size:11px;color:var(--ember);margin-bottom:6px">${esc(nt.page)}</div>`:''}
+              <p>${esc(nt.body).replace(/\n/g,'<br>')}</p>
+              <div class="practice"><span style="color:var(--muted)">${esc(nt.date)}</span>
+                <button class="btn btn-sm" onclick="deleteNote(${i})" style="float:right;padding:2px 8px">✕</button>
+              </div>
+            </div>`).join('')}
+        ` : '<div class="empty-note">No notes yet. Capture your first insight above.</div>'}
+      </div>
+    </div>`;
+  }
+
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--ember)"></div>
+      <div class="section-title">Study & Research</div>
+      <div class="section-sub">A Notebook Per Book or Topic</div>
+      <div class="lead">Keep separate notebooks for what you're reading and studying. Capture insights, quotes, and questions. Tip: after each session, write what you remember <em>without</em> looking — retrieval is what makes it stick.</div>
+      <label class="field-label">New Study — Title</label>
+      <input type="text" id="bookTitle" placeholder="Book title or research topic" />
+      <label class="field-label" style="margin-top:10px">Author / Source (optional)</label>
+      <input type="text" id="bookAuthor" placeholder="Author or source" />
+      <button class="btn btn-full" onclick="addBook()" style="margin-top:12px;background:rgba(200,122,74,0.14);border-color:rgba(200,122,74,0.4);color:var(--ember)">Create Notebook</button>
+    </div>
+
+    ${books.length ? `
+    <div class="card">
+      <div class="section-sub">Your Studies · ${books.length}</div>
+      ${books.map(b => `
+        <div class="entry" onclick="openBook('${b.id}')">
+          <div class="entry-title">${esc(b.title)}</div>
+          <div class="entry-date" style="color:var(--ember)">${esc(b.author||'')} ${b.author?'·':''} ${b.notes.length} notes</div>
+        </div>`).join('')}
+    </div>` : '<div class="empty-note">Create your first study notebook above.</div>'}
+  </div>`;
+}
+
+function addBook() {
+  const title = document.getElementById('bookTitle').value.trim();
+  if (!title) { flash('Add a title'); return; }
+  const books = DB.get('books', []);
+  books.unshift({ id: 'b'+Date.now(), title, author: document.getElementById('bookAuthor').value.trim(), notes: [] });
+  DB.set('books', books);
+  flash('Notebook created');
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+function openBook(id) { DB.set('activeBook', id); document.getElementById('main').innerHTML = renderPanel(); attachPanelHandlers(); window.scrollTo({top:0}); }
+function closeBook() { DB.set('activeBook', null); document.getElementById('main').innerHTML = renderPanel(); attachPanelHandlers(); }
+function addNote() {
+  const body = document.getElementById('noteBody').value.trim();
+  if (!body) return;
+  const books = DB.get('books', []);
+  const id = DB.get('activeBook', null);
+  const b = books.find(x => x.id === id);
+  if (!b) return;
+  b.notes.unshift({ date: timeStamp(), body, page: document.getElementById('notePage').value.trim() });
+  DB.set('books', books);
+  flash('Note added');
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+function deleteNote(i) {
+  const books = DB.get('books', []);
+  const b = books.find(x => x.id === DB.get('activeBook', null));
+  b.notes.splice(i,1);
+  DB.set('books', books);
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+</script>
+<script>
+// ============================================================
+// PANEL: TAROT (Thoth deck — full 78, multiple spreads)
+// ============================================================
+let tarotView = 'home'; // home | reading | browse
+let currentSpread = null;
+let currentDraw = null;
+
+function panelTarot() {
+  if (tarotView === 'reading' && currentDraw) return tarotReadingHTML();
+  if (tarotView === 'browse') return tarotBrowseHTML();
+  return tarotHomeHTML();
+}
+
+function tarotHomeHTML() {
+  const card = dailyCard();
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--gold)"></div>
+      <div class="section-title">The Thoth Tarot</div>
+      <div class="section-sub">Crowley & Harris · 78 Cards · A Mirror for the Soul</div>
+      <div class="lead">Hold your question clearly in mind before you draw. The cards don't predict — they reflect, surfacing what you already sense but haven't named. Choose a spread that fits the depth of your question.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--goldHi)"></div>
+      <div class="section-sub">Today's Card</div>
+      <div class="hexagram-display" style="padding:10px 0">
+        <div class="hex-number">${esc(card.title)}</div>
+        <div class="hex-name" style="color:var(--goldHi)">${esc(card.name)}</div>
+        <div class="hex-chinese" style="font-size:13px">${esc(card.astro)}</div>
+        <div class="hex-judgment">${esc(card.up)}</div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="tapShowCard(${card.id})">Full Meaning</button>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-title">Cast a Reading</div>
+      <div class="section-sub">Choose your spread</div>
+      ${SPREADS.map(s => `
+        <div class="entry" onclick="startReading('${s.id}')">
+          <div class="entry-title">${esc(s.name)} <span style="color:var(--gold);font-size:13px">· ${s.cards} ${s.cards===1?'card':'cards'}</span></div>
+          <div class="entry-preview">${esc(s.desc)}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--teal)"></div>
+      <button class="btn btn-full" onclick="tarotView='browse';refreshTarot()">Browse All 78 Cards →</button>
+    </div>
+
+    ${renderReadingHistory()}
+  </div>`;
+}
+
+function renderReadingHistory() {
+  const hist = DB.get('tarotReadings', []);
+  if (!hist.length) return '';
+  return `<div class="card">
+    <div class="section-sub">Past Readings · ${hist.length}</div>
+    ${hist.slice(0,20).map((r,i) => `
+      <div class="entry" onclick="viewSavedReading(${i})">
+        <div class="entry-date">${esc(r.date)} · ${esc(r.spread)}</div>
+        ${r.question?`<div class="entry-title" style="font-size:14px">"${esc(r.question)}"</div>`:''}
+        <div class="entry-preview">${r.cards.map(c=>esc(c.name)).join(' · ')}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function startReading(spreadId) {
+  currentSpread = SPREADS.find(s => s.id === spreadId);
+  // shuffle and draw unique cards
+  const pool = [...Array(78).keys()];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const drawn = pool.slice(0, currentSpread.cards).map((idx, i) => ({
+    card: THOTH[idx],
+    reversed: Math.random() > 0.72, // ~28% reversed
+    position: currentSpread.positions[i],
+  }));
+  currentDraw = { spread: currentSpread, cards: drawn, question: '' };
+  tarotView = 'reading';
+  refreshTarot();
+  window.scrollTo({ top: 0 });
+}
+
+function tarotReadingHTML() {
+  const d = currentDraw;
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--gold)"></div>
+      <button class="btn btn-sm" onclick="tarotView='home';refreshTarot()" style="margin-bottom:14px">← Back</button>
+      <div class="section-title">${esc(d.spread.name)}</div>
+      <div class="section-sub">${esc(d.spread.desc)}</div>
+      <label class="field-label">Your Question (optional)</label>
+      <input type="text" id="tarotQ" placeholder="What did you ask the cards?" value="${esc(d.question)}" />
+    </div>
+
+    ${d.cards.map((c,i) => `
+      <div class="card">
+        <div class="card-accent" style="background:${c.reversed?'var(--ember)':'var(--violet)'}"></div>
+        <div class="section-sub" style="color:var(--gold)">${d.cards.length>1?`${i+1} · `:''}${esc(c.position)}</div>
+        <div style="display:flex;gap:14px;align-items:flex-start;margin-top:6px">
+          <div style="flex-shrink:0;width:54px;height:88px;border-radius:6px;background:linear-gradient(135deg,var(--deep),var(--raised));border:1px solid var(--borderHi);display:flex;align-items:center;justify-content:center;font-size:24px;${c.reversed?'transform:rotate(180deg)':''}">${tarotGlyph(c.card)}</div>
+          <div style="flex:1">
+            <div class="hex-name" style="font-size:19px;text-align:left;margin:0">${esc(c.card.name)}${c.reversed?' <span style="font-size:11px;color:var(--ember)">⤸ reversed</span>':''}</div>
+            <div class="mono" style="font-size:11px;color:var(--muted);margin:2px 0 8px">${esc(c.card.astro)}</div>
+            <div style="font-size:14px;color:var(--text);line-height:1.6">${esc(c.reversed ? c.card.rev : c.card.up)}</div>
+          </div>
+        </div>
+      </div>`).join('')}
+
+    <div class="card">
+      <label class="field-label">Reflection — What does this reading reveal?</label>
+      <textarea id="tarotReflect" style="min-height:100px" placeholder="Sit with the cards. What story do they tell together? Write what surfaces…"></textarea>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-gold" onclick="saveReading()">Save Reading</button>
+        <button class="btn" onclick="startReading('${d.spread.id}')">Redraw</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function tarotGlyph(card) {
+  const map = { major:'✦', wands:'🜂', cups:'🜄', swords:'🜁', disks:'🜃' };
+  return map[card.arc] || '✦';
+}
+
+function saveReading() {
+  const q = document.getElementById('tarotQ')?.value.trim() || '';
+  const reflect = document.getElementById('tarotReflect')?.value.trim() || '';
+  const hist = DB.get('tarotReadings', []);
+  hist.unshift({
+    date: timeStamp(),
+    spread: currentDraw.spread.name,
+    question: q,
+    reflect,
+    cards: currentDraw.cards.map(c => ({ name: c.card.name + (c.reversed?' (rev)':''), position: c.position })),
+  });
+  DB.set('tarotReadings', hist);
+  flash('Reading saved');
+  tarotView = 'home';
+  refreshTarot();
+}
+
+function viewSavedReading(i) {
+  const r = DB.get('tarotReadings', [])[i];
+  if (!r) return;
+  openModal(`<div style="padding:24px">
+    <div class="entry-date">${esc(r.date)} · ${esc(r.spread)}</div>
+    ${r.question?`<div class="hex-name" style="font-size:18px;text-align:left;margin:8px 0">"${esc(r.question)}"</div>`:''}
+    ${r.cards.map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--gold)" class="mono">${esc(c.position)}</div>
+      <div style="color:var(--white)">${esc(c.name)}</div>
+    </div>`).join('')}
+    ${r.reflect?`<div style="margin-top:14px;font-style:italic;color:var(--text);line-height:1.7">${esc(r.reflect)}</div>`:''}
+    <button class="btn btn-sm btn-full" onclick="deleteReading(${i})" style="margin-top:18px">Delete</button>
+  </div>`);
+}
+function deleteReading(i) {
+  const hist = DB.get('tarotReadings', []);
+  hist.splice(i,1);
+  DB.set('tarotReadings', hist);
+  document.querySelector('.modal-overlay')?.remove();
+  refreshTarot();
+  flash('Deleted');
+}
+
+function tarotBrowseHTML() {
+  const groups = [
+    { key:'major', label:'Major Arcana' },
+    { key:'wands', label:'Wands · Fire' },
+    { key:'cups', label:'Cups · Water' },
+    { key:'swords', label:'Swords · Air' },
+    { key:'disks', label:'Disks · Earth' },
+  ];
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--gold)"></div>
+      <button class="btn btn-sm" onclick="tarotView='home';refreshTarot()" style="margin-bottom:14px">← Back</button>
+      <div class="section-title">The 78 Cards</div>
+      <div class="section-sub">Tap any card to study its meaning</div>
+    </div>
+    ${groups.map(g => `
+      <div class="card">
+        <div class="section-sub" style="color:var(--goldHi)">${esc(g.label)}</div>
+        ${THOTH.filter(c=>c.arc===g.key).map(c=>`
+          <div class="entry" onclick="tapShowCard(${c.id})" style="padding:10px 14px">
+            <div class="entry-title" style="font-size:15px">${esc(c.name)}</div>
+            <div class="entry-date" style="color:var(--gold)">${esc(c.astro)}</div>
+          </div>`).join('')}
+      </div>`).join('')}
+  </div>`;
+}
+
+function tapShowCard(id) {
+  const c = THOTH.find(x => x.id === id);
+  if (!c) return;
+  openModal(`<div style="padding:24px">
+    <div class="hexagram-display" style="padding:0">
+      <div style="width:64px;height:104px;margin:0 auto 14px;border-radius:8px;background:linear-gradient(135deg,var(--deep),var(--raised));border:1px solid var(--borderHi);display:flex;align-items:center;justify-content:center;font-size:30px">${tarotGlyph(c)}</div>
+      <div class="hex-number">${esc(c.title)}</div>
+      <div class="hex-name" style="color:var(--goldHi)">${esc(c.name)}</div>
+      <div class="hex-chinese" style="font-size:13px">${esc(c.astro)}</div>
+      ${c.path?`<div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px">Path: ${esc(c.path)}</div>`:''}
+    </div>
+    <div style="background:var(--deep);border-radius:8px;padding:14px;margin-top:14px">
+      <div class="field-label" style="color:var(--gold)">Upright</div>
+      <div style="font-size:14px;line-height:1.7;color:var(--text)">${esc(c.up)}</div>
+    </div>
+    <div style="background:var(--deep);border-radius:8px;padding:14px;margin-top:10px">
+      <div class="field-label" style="color:var(--ember)">Reversed</div>
+      <div style="font-size:14px;line-height:1.7;color:var(--text)">${esc(c.rev)}</div>
+    </div>
+  </div>`);
+}
+
+function refreshTarot() {
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+}
+</script>
+<script>
+// ============================================================
+// PANEL: MEDITATE (morning + evening guided timers)
+// ============================================================
+let medTimer = null;
+let medRemaining = 0;
+
+const MEDITATIONS = {
+  morning: [
+    { id:'breath', name:'Breath Awareness', min:5, guide:["Sit upright, eyes closed. Let the body settle.","Breathe naturally. Don't control it — just watch it.","When the mind wanders, gently return to the breath.","Feel the air at the nostrils, the rise of the chest.","Rest in the simple fact of breathing. You are here."] },
+    { id:'intention', name:'Intention Setting', min:5, guide:["Settle and take three deep breaths.","Picture the day ahead as a clear, open path.","Ask: who do I want to BE today, not just do?","Plant one intention like a seed in the body.","Carry it with you as you open your eyes."] },
+    { id:'lbrp', name:'Pillar / Centering', min:7, guide:["Stand or sit with spine erect. Feel rooted.","Visualize light descending from above into the crown.","Draw it down through the center of your body to the earth.","Feel the pillar of light steady and bright within you.","You are centered, sovereign, ready. Breathe into it."] },
+    { id:'gratitude', name:'Gratitude Meditation', min:5, guide:["Close your eyes. Soften the face and shoulders.","Bring to mind one thing you're grateful for. Feel it.","Let the warmth of it spread through the chest.","Add a second. A third. Let gratitude fill the body.","Open your eyes carrying that fullness forward."] },
+  ],
+  evening: [
+    { id:'examen', name:'The Evening Examen', min:7, guide:["Settle. Let the day begin to slow within you.","Replay the day backward — now to morning.","Where did you act in alignment with who you're becoming?","Where from old patterns? No shame — just notice.","Thank one moment. Release the rest. Rest now."] },
+    { id:'release', name:'Release & Let Go', min:7, guide:["Lie or sit comfortably. Breathe slow and long.","Scan the body for held tension. Soften each place.","With each exhale, release what the day asked of you.","Let go of what you cannot control. It is done.","Sink into stillness. Nothing more is required of you."] },
+    { id:'bodyscan', name:'Body Scan', min:10, guide:["Lie down. Close your eyes. Breathe naturally.","Bring attention to the feet. Feel them, release them.","Slowly move up — legs, hips, belly, chest.","Soften the shoulders, arms, hands, neck, face.","Rest as a whole body, calm and complete."] },
+    { id:'stillness', name:'Keeping Still', min:8, guide:["Sit like a mountain. Unmoving. Grounded.","Let thoughts come and go like weather across the peak.","Don't follow them. Don't push them. Just be still.","The mountain does not move. Neither do you.","Rest in the silence beneath all thought."] },
+  ],
+};
+
+function panelMeditate() {
+  const streak = DB.get('medStreak', 0);
+  const total = DB.get('medTotal', 0);
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-title">Meditation</div>
+      <div class="section-sub">Morning & Evening Practice</div>
+      <div class="lead">Bookend your day with stillness. A few minutes of deliberate practice resets the nervous system and anchors your intention. Pick a practice, set the timer, and follow the guidance.</div>
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <div style="flex:1;text-align:center;background:var(--deep);border-radius:8px;padding:12px">
+          <div style="font-size:24px;color:var(--gold)">${total}</div>
+          <div class="mono" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Sessions</div>
+        </div>
+        <div style="flex:1;text-align:center;background:var(--deep);border-radius:8px;padding:12px">
+          <div style="font-size:24px;color:var(--violet)">${streak}</div>
+          <div class="mono" style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Day Streak</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--goldHi)"></div>
+      <div class="section-sub" style="color:var(--goldHi)">☀ Morning Practices</div>
+      ${MEDITATIONS.morning.map(m => `
+        <div class="entry" onclick="startMeditation('morning','${m.id}')">
+          <div class="entry-title">${esc(m.name)} <span style="color:var(--gold);font-size:13px">· ${m.min} min</span></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-sub" style="color:var(--violetHi)">☽ Evening Practices</div>
+      ${MEDITATIONS.evening.map(m => `
+        <div class="entry" onclick="startMeditation('evening','${m.id}')">
+          <div class="entry-title">${esc(m.name)} <span style="color:var(--violet);font-size:13px">· ${m.min} min</span></div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function startMeditation(time, id) {
+  const med = MEDITATIONS[time].find(m => m.id === id);
+  if (!med) return;
+  medRemaining = med.min * 60;
+  const guideHTML = med.guide.map((g,i) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);color:var(--text);font-size:15px;line-height:1.6"><span class="mono" style="color:var(--gold);margin-right:8px">${i+1}</span>${esc(g)}</div>`).join('');
+
+  openModal(`<div style="padding:24px;text-align:center">
+    <div class="hex-name" style="font-size:24px">${esc(med.name)}</div>
+    <div class="mono" style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:20px">${time} · ${med.min} minutes</div>
+    <div id="medClock" style="font-size:64px;color:var(--gold);font-family:'SF Mono',monospace;margin:10px 0">${fmtMed(medRemaining)}</div>
+    <div class="btn-row" style="justify-content:center;margin-bottom:20px">
+      <button class="btn btn-gold" id="medStartBtn" onclick="toggleMed(${med.min})">Begin</button>
+      <button class="btn" onclick="stopMed()">Done</button>
+    </div>
+    <div style="text-align:left;background:var(--deep);border-radius:8px;padding:16px">
+      <div class="field-label" style="color:var(--violet)">Guidance</div>
+      ${guideHTML}
+    </div>
+  </div>`);
+}
+
+function fmtMed(s) {
+  const m = Math.floor(s/60), sec = s%60;
+  return m + ':' + String(sec).padStart(2,'0');
+}
+function toggleMed(min) {
+  const btn = document.getElementById('medStartBtn');
+  if (medTimer) {
+    clearInterval(medTimer); medTimer = null;
+    btn.textContent = 'Resume';
+  } else {
+    btn.textContent = 'Pause';
+    medTimer = setInterval(() => {
+      medRemaining--;
+      const clock = document.getElementById('medClock');
+      if (clock) clock.textContent = fmtMed(medRemaining);
+      if (medRemaining <= 0) {
+        clearInterval(medTimer); medTimer = null;
+        if (clock) { clock.textContent = '✦'; clock.style.fontSize = '64px'; }
+        completeMed();
+      }
+    }, 1000);
+  }
+}
+function stopMed() {
+  if (medTimer) { clearInterval(medTimer); medTimer = null; }
+  document.querySelector('.modal-overlay')?.remove();
+}
+function completeMed() {
+  const today = dateKey();
+  const last = DB.get('medLastDay', null);
+  let streak = DB.get('medStreak', 0);
+  if (last !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    streak = (last === yesterday) ? streak + 1 : 1;
+    DB.set('medStreak', streak);
+    DB.set('medLastDay', today);
+  }
+  DB.set('medTotal', DB.get('medTotal',0) + 1);
+  flash('Practice complete ✦');
+  setTimeout(() => { stopMed(); if (currentTab==='meditate') { document.getElementById('main').innerHTML = renderPanel(); attachPanelHandlers(); } }, 1500);
+}
+</script>
+<script>
+// ============================================================
+// PANEL: I CHING (learning tool — full 64)
+// ============================================================
+function panelIChing() {
+  const hex = dailyHex();
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--gold)"></div>
+      <div class="section-title">The I Ching</div>
+      <div class="section-sub">The Book of Changes · A Tool for Learning & Decision</div>
+      <div class="lead">Not fortune-telling — a mirror. Hold a real question, draw a hexagram, and read it as a fresh angle on your situation. Over time, studying all 64 trains you to read timing, cycles, and turning points.</div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="castHexagram()">⚊ Cast a Hexagram</button>
+        <button class="btn" onclick="showHexGrid()">Browse All 64</button>
+      </div>
+    </div>
+
+    <div class="card" id="castResult">
+      <div class="section-sub">Today's Hexagram · ${dateKey()}</div>
+      ${hexDetailHTML(hex)}
+    </div>
+
+    <div class="card">
+      <div class="section-sub">The 64 Hexagrams · Tap to Study</div>
+      <div class="hex-grid">
+        ${ICHING.map(h => `
+          <div class="hex-cell" onclick="showHex(${h.n})">
+            <span class="num">${h.n}</span>
+            <div class="mini-lines">${[...h.lines].reverse().map(l=>`<div class="mini-bar ${l?'':'broken'}"></div>`).join('')}</div>
+            <span class="nm">${esc(h.name)}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function hexDetailHTML(hex) {
+  return `<div class="hexagram-display">
+    ${hexLinesHTML(hex.lines)}
+    <div class="hex-number">№ ${hex.n}</div>
+    <div class="hex-name">${esc(hex.name)}</div>
+    <div class="hex-chinese">${esc(hex.cn)}</div>
+    <div class="hex-judgment">"${esc(hex.judgment)}"</div>
+    <div style="text-align:left;background:var(--deep);border-radius:8px;padding:14px;margin-top:10px">
+      <div class="field-label" style="color:var(--gold)">The Lesson</div>
+      <div style="font-size:14px;color:var(--text);line-height:1.7">${esc(hex.lesson)}</div>
+    </div>
+  </div>`;
+}
+
+function castHexagram() {
+  // simulate the coin/yarrow randomness
+  const lines = Array.from({length:6}, () => Math.random() > 0.5 ? 1 : 0);
+  // find matching hexagram
+  const hex = ICHING.find(h => h.lines.join('') === lines.join('')) || ICHING[Math.floor(Math.random()*64)];
+  const el = document.getElementById('castResult');
+  el.innerHTML = `<div class="section-sub">Your Cast · ${timeStamp()}</div>${hexDetailHTML(hex)}
+    <button class="btn btn-gold btn-full" onclick="saveCast(${hex.n})">Record This Reading</button>`;
+  window.scrollTo({ top: 0, behavior:'smooth' });
+}
+
+function saveCast(n) {
+  const hex = ICHING.find(h=>h.n===n);
+  const casts = DB.get('ichingCasts', []);
+  casts.unshift({ date: timeStamp(), n: hex.n, name: hex.name });
+  DB.set('ichingCasts', casts);
+  flash('Reading recorded');
+}
+
+function showHex(n) {
+  const hex = ICHING.find(h => h.n === n);
+  openModal(`<div style="padding:24px">${hexDetailHTML(hex)}</div>`);
+}
+function showHexGrid() {
+  window.scrollTo({ top: document.body.scrollHeight, behavior:'smooth' });
+}
+</script>
+<script>
+// ============================================================
+// PANEL: WISDOM (research-backed practices)
+// ============================================================
+function panelWisdom() {
+  const cats = [...new Set(WISDOM.map(w => w.cat))];
+  return `<div class="panel">
+    <div class="card">
+      <div class="card-accent" style="background:var(--violet)"></div>
+      <div class="section-title">The Wisdom</div>
+      <div class="section-sub">What Works · Mysticism Meets Mastery</div>
+      <div class="lead">Practices drawn from those who blend the inner work with real-world building — entrepreneurs, mystics, Stoics, and creatives. Use what resonates; leave what doesn't.</div>
+    </div>
+    ${cats.map(cat => `
+      <div class="card">
+        <div class="section-sub" style="color:var(--violetHi)">${esc(cat)}</div>
+        ${WISDOM.filter(w=>w.cat===cat).map(w => `
+          <div class="wisdom-card">
+            <h4>${esc(w.title)}</h4>
+            <p>${esc(w.body)}</p>
+            <div class="practice"><strong>Try:</strong> ${esc(w.practice)}</div>
+          </div>`).join('')}
+      </div>`).join('')}
+  </div>`;
+}
+</script>
+<script>
+// ============================================================
+// MODAL + ENTRY VIEWER
+// ============================================================
+function openModal(html) {
+  const o = document.createElement('div');
+  o.className = 'modal-overlay';
+  o.onclick = (e) => { if (e.target === o) o.remove(); };
+  o.innerHTML = `<div class="modal"><button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>${html}</div>`;
+  document.body.appendChild(o);
+}
+
+function viewEntry(type, i) {
+  const entries = DB.get(type, []);
+  const e = entries[i];
+  if (!e) return;
+  let html = '';
+  if (type === 'pages') {
+    html = `<div style="padding:24px">
+      <div class="entry-date">${esc(e.date)} · ${e.words} words</div>
+      <div style="white-space:pre-wrap;line-height:1.8;margin-top:14px;font-size:16px">${esc(e.text)}</div>
+      <button class="btn btn-sm btn-full" onclick="deleteEntry('pages',${i})" style="margin-top:18px">Delete</button>
+    </div>`;
+  } else if (type === 'rituals') {
+    html = `<div style="padding:24px">
+      <div class="entry-date">${esc(e.date)}${e.cond?' · '+esc(e.cond):''}</div>
+      <div class="hex-name" style="font-size:22px;text-align:left">${esc(e.name)}</div>
+      ${e.intent?`<div style="color:var(--gold);font-style:italic;margin:8px 0">Intention: ${esc(e.intent)}</div>`:''}
+      <div style="white-space:pre-wrap;line-height:1.8;margin-top:12px">${esc(e.body)}</div>
+      <button class="btn btn-sm btn-full" onclick="deleteEntry('rituals',${i})" style="margin-top:18px">Delete</button>
+    </div>`;
+  }
+  openModal(html);
+}
+
+function deleteEntry(type, i) {
+  const entries = DB.get(type, []);
+  entries.splice(i,1);
+  DB.set(type, entries);
+  document.querySelector('.modal-overlay')?.remove();
+  document.getElementById('main').innerHTML = renderPanel();
+  attachPanelHandlers();
+  flash('Deleted');
+}
+
+function attachPanelHandlers() {
+  // placeholder for any post-render wiring; most handlers are inline
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+render();
+</script>
+</body>
+</html>
